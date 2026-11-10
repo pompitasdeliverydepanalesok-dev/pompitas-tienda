@@ -1591,7 +1591,7 @@ body { font-family: var(--font-body); font-weight: 500; }
       const noStock = !(Number(p.priceConsumer) > 0);
       const sizeTag = p.size ? `<span class="tag-mini tag-size">Talle ${escapeHtml(p.size)}</span>` : '';
       return `
-        <article class="product-card${noStock ? ' is-out' : ''}" data-key="${escapeAttr(p.name + '|' + (p.size || ''))}">
+        <article class="product-card${noStock ? ' is-out' : ''}" data-key="${escapeAttr(p.name + '|' + (p.size || '') + '|' + (p.brand || ''))}">
           <div class="product-img-wrap">${img}</div>
           <div class="product-body">
             <div class="product-tags">
@@ -1613,7 +1613,7 @@ body { font-family: var(--font-body); font-weight: 500; }
     // Bind buttons
     $$('#productGrid .product-card').forEach(card => {
       const key = card.dataset.key;
-      const product = state.products.find(p => (p.name + '|' + (p.size || '')) === key);
+      const product = state.products.find(p => (p.name + '|' + (p.size || '') + '|' + (p.brand || '')) === key);
       if (!product) return;
       card.querySelector('[data-add]').onclick = () => {
         if (!(Number(product.priceConsumer) > 0)) return;
