@@ -995,6 +995,9 @@ body { font-family: var(--font-body); font-weight: 500; }
 .product-name { font-weight: 600; }
 .product-card.is-out .product-img-wrap { opacity: .45; filter: grayscale(1); }
 .product-price.out { display: inline-block; font: 700 11px/1 var(--font-body); letter-spacing: .1em; color: var(--text-soft); padding: 6px 12px; border: 1px solid var(--border-base); border-radius: 999px; }
+.product-price:not(.out) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.price-old { font: 500 14px var(--font-body); color: var(--text-mute); text-decoration: line-through; }
+.tag-promo { background: #FCE3D6; color: #8A3B12; font-weight: 700; letter-spacing: .04em; }
 .tag-offer { background: var(--c-peach); color: #7A3F1E; font-weight: 700; letter-spacing: .04em; }
 .product-btn-primary[disabled] { opacity: .45; cursor: not-allowed; }
 .product-actions .product-btn-primary { white-space: nowrap; font-size: 13px; padding-left: 10px; padding-right: 10px; }
@@ -1598,9 +1601,10 @@ body { font-family: var(--font-body); font-weight: 500; }
               <span class="tag-mini tag-brand">${escapeHtml(p.brand || '')}</span>
               ${sizeTag}
               ${(!noStock && isOferta(p)) ? '<span class="tag-mini tag-offer">OFERTA</span>' : ''}
+              ${(!noStock && p.promo) ? '<span class="tag-mini tag-promo">PROMO</span>' : ''}
             </div>
             <div class="product-name">${escapeHtml(p.name)}</div>
-            ${noStock ? '<div class="product-price out">SIN STOCK</div>' : `<div class="product-price">${P.format.money(p.priceConsumer)}</div>`}
+            ${noStock ? '<div class="product-price out">SIN STOCK</div>' : `<div class="product-price">${P.format.money(p.priceConsumer)}${(p.promo && p.precioAnterior) ? `<span class="price-old">${P.format.money(p.precioAnterior)}</span>` : ''}</div>`}
             <div class="product-actions">
               <button class="product-btn product-btn-primary" data-add${noStock ? ' disabled' : ''}>${noStock ? 'Sin stock' : '+ Agregar'}</button>
               <button class="product-btn product-btn-wa" data-wa title="Pedir este producto por WhatsApp">💬</button>
