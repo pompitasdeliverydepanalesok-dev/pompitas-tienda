@@ -1039,9 +1039,21 @@ body { font-family: var(--font-body); font-weight: 500; }
 .product-price { font-family: var(--font-display); font-weight: 600; font-size: 21px; color: var(--text-strong); }
 .product-name { font-family: var(--font-body); }
 .product-btn-wa { background: var(--bg-subtle); color: var(--text-strong); border: 1px solid var(--border-base); }
+
+/* ===== NAVIDAD (se activa sola en diciembre; ?navidad=1 la fuerza, ?navidad=0 la apaga) ===== */
+.xmas-lights, .xmas-greet { display: none; }
+.xmas .xmas-lights { display: block; height: 22px; background: var(--bg-card) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%2222%22 viewBox=%220 0 120 22%22%3E%3Cpath d=%22M0%2C2 Q20%2C14 40%2C2%22 fill=%22none%22 stroke=%22%239AA0A6%22 stroke-width=%221%22/%3E%3Cpath d=%22M40%2C2 Q60%2C14 80%2C2%22 fill=%22none%22 stroke=%22%239AA0A6%22 stroke-width=%221%22/%3E%3Cpath d=%22M80%2C2 Q100%2C14 120%2C2%22 fill=%22none%22 stroke=%22%239AA0A6%22 stroke-width=%221%22/%3E%3Crect x=%228.8%22 y=%225.8%22 width=%222.4%22 height=%222.4%22 rx=%22.6%22 fill=%22%237A7F85%22/%3E%3Cellipse cx=%2210%22 cy=%2211.2%22 rx=%222.3%22 ry=%223.3%22 fill=%22%23B5483F%22/%3E%3Crect x=%2228.8%22 y=%225.8%22 width=%222.4%22 height=%222.4%22 rx=%22.6%22 fill=%22%237A7F85%22/%3E%3Cellipse cx=%2230%22 cy=%2211.2%22 rx=%222.3%22 ry=%223.3%22 fill=%22%23D8B04A%22/%3E%3Crect x=%2248.8%22 y=%225.8%22 width=%222.4%22 height=%222.4%22 rx=%22.6%22 fill=%22%237A7F85%22/%3E%3Cellipse cx=%2250%22 cy=%2211.2%22 rx=%222.3%22 ry=%223.3%22 fill=%22%233F7A62%22/%3E%3Crect x=%2268.8%22 y=%225.8%22 width=%222.4%22 height=%222.4%22 rx=%22.6%22 fill=%22%237A7F85%22/%3E%3Cellipse cx=%2270%22 cy=%2211.2%22 rx=%222.3%22 ry=%223.3%22 fill=%22%23B5483F%22/%3E%3Crect x=%2288.8%22 y=%225.8%22 width=%222.4%22 height=%222.4%22 rx=%22.6%22 fill=%22%237A7F85%22/%3E%3Cellipse cx=%2290%22 cy=%2211.2%22 rx=%222.3%22 ry=%223.3%22 fill=%22%23D8B04A%22/%3E%3Crect x=%22108.8%22 y=%225.8%22 width=%222.4%22 height=%222.4%22 rx=%22.6%22 fill=%22%237A7F85%22/%3E%3Cellipse cx=%22110%22 cy=%2211.2%22 rx=%222.3%22 ry=%223.3%22 fill=%22%233F7A62%22/%3E%3C/svg%3E") repeat-x left top; animation: xmasTwinkle 3s ease-in-out infinite; }
+@keyframes xmasTwinkle { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .xmas .xmas-lights { animation: none; } }
+.xmas .brand-logo { position: relative; overflow: visible; }
+.xmas .brand-logo::before { content: ''; position: absolute; top: -17px; left: -9px; width: 40px; height: 32px; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2232%22 viewBox=%220 0 40 32%22%3E%3Cpath d=%22M6%2C27 C7%2C12 17%2C5 28%2C7 C32%2C8 33%2C12 32%2C15 C34%2C19 36%2C23 37%2C27 Z%22 fill=%22%23B5483F%22/%3E%3Crect x=%223%22 y=%2224%22 width=%2236%22 height=%227%22 rx=%223.5%22 fill=%22%23F8F5EF%22 stroke=%22%23E2DCD0%22/%3E%3Ccircle cx=%2231%22 cy=%227%22 r=%224.4%22 fill=%22%23F8F5EF%22 stroke=%22%23E2DCD0%22/%3E%3C/svg%3E") no-repeat center / contain; transform: rotate(-14deg); pointer-events: none; }
+.xmas .xmas-greet { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; font: 600 clamp(11px, 3.4vw, 14px) var(--font-display); letter-spacing: .22em; text-transform: uppercase; color: #2F5D50; white-space: nowrap; }
+.xmas-greet svg { color: #C9A24B; flex: none; }
+.xmas .tag-promo { background: #F5DCDA; color: #8C2F2F; }
 </style>
 </head>
 <body data-theme="light">
+<div class="xmas-lights" aria-hidden="true"></div>
 
 <!-- Loading inicial -->
 <div class="loading-screen" id="loading">
@@ -1102,6 +1114,7 @@ body { font-family: var(--font-body); font-weight: 500; }
   <section id="view-shop">
     <div class="landing-hero">
       <h1>Delivery de pañales</h1>
+      <div class="xmas-greet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 4l3 2 3-2M9 20l3-2 3 2"/></svg><span>Felices fiestas</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 4l3 2 3-2M9 20l3-2 3 2"/></svg></div>
       <button class="hero-wa" id="waCtaTop" type="button">Consultá entrega en tu zona <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20z"/></svg></button>
       <div class="steps">
         <span class="step">Cargá tu carrito</span><span class="arrow">→</span>
@@ -1264,6 +1277,17 @@ body { font-family: var(--font-body); font-weight: 500; }
 
   // Marcas de adultos (mantener igual que ADULT_BRANDS de shared.js)
   const ADULT_BRANDS = ['comodin', 'nonisec', 'plenitud', 'tena', 'nonino', 'hennia', 'indas'];
+  // Navidad: automática todo diciembre (se apaga el 1 de enero). ?navidad=1 la fuerza, ?navidad=0 la apaga.
+  const XMAS = (function () {
+    try {
+      const q = new URLSearchParams(location.search).get('navidad');
+      if (q === '1') return true;
+      if (q === '0') return false;
+    } catch (e) {}
+    return new Date().getMonth() === 11;
+  })();
+  document.body.classList.toggle('xmas', XMAS);
+
   function isOferta(p) {
     return p.oferta === true || String(p.oferta || '').toUpperCase() === 'SI' || String(p.oferta || '').toUpperCase() === 'TRUE';
   }
@@ -1294,7 +1318,7 @@ body { font-family: var(--font-body); font-weight: 500; }
     // si no, hardcoded acá.
     const stored = localStorage.getItem('pompitas_backend_url');
     if (stored) return stored;
-    return 'https://script.google.com/macros/s/AKfycbyViACm89-6q-cbmHEAVPSeZxDctVBHD2LtVLoLXm6TSD8J0c2oqjZneA4oDJD9tlx2ug/exec';
+    return 'https://script.google.com/macros/s/AKfycbzKr-J5Kr6lHqNeB7-AFP7UOD4dDA-4pkGemm5vnYkk2AOnmLToPJ-UrWrjo8daEIU5IQ/exec';
   })();
 
   // ============================================================
@@ -1601,7 +1625,7 @@ body { font-family: var(--font-body); font-weight: 500; }
               <span class="tag-mini tag-brand">${escapeHtml(p.brand || '')}</span>
               ${sizeTag}
               ${(!noStock && isOferta(p)) ? '<span class="tag-mini tag-offer">OFERTA</span>' : ''}
-              ${(!noStock && p.promo) ? '<span class="tag-mini tag-promo">PROMO</span>' : ''}
+              ${(!noStock && p.promo) ? ('<span class="tag-mini tag-promo">' + (XMAS ? 'PROMO NAVIDEÑA' : 'PROMO') + '</span>') : ''}
             </div>
             <div class="product-name">${escapeHtml(p.name)}</div>
             ${noStock ? '<div class="product-price out">SIN STOCK</div>' : `<div class="product-price">${P.format.money(p.priceConsumer)}${(p.promo && p.precioAnterior) ? `<span class="price-old">${P.format.money(p.precioAnterior)}</span>` : ''}</div>`}
@@ -1848,4 +1872,5 @@ body { font-family: var(--font-body); font-weight: 500; }
 </script>
 
 </body>
-</html>
+   </html>
+   
