@@ -983,7 +983,7 @@
     },
 
     /** Palabras extra con las que se puede encontrar un producto (sinónimos). */
-    _searchAliases(name) {
+    _searchAliases(name, size) {
       const n = String(name || '').toUpperCase();
       let a = '';
       // Toallitas húmedas: T.HUMEDAS, TOALLAS HUMEDAS, TOALLITAS, PAÑOS HUMEDOS, PAÑO JABONOSO
@@ -992,6 +992,10 @@
       }
       // Toallas femeninas escritas como "TOA."
       if (/\bTOA\b/.test(n)) a += ' toallas toalla';
+      // Recién nacido: talle RN, "RNx34", "RN HASTA 4KG", "RECIEN NACIDO", prematuro
+      if (String(size || '').toUpperCase() === 'RN' || /\bRNX?\d|\bRN\b|RECI[EÉ]N NACIDO|PREMATURO/.test(n)) {
+        a += ' recien nacido rn';
+      }
       return a;
     },
 
@@ -1003,7 +1007,7 @@
       // Para cada producto, computar score combinado de todos sus campos buscables
       return products.filter(p => {
         const haystack = this.normalize(
-          (p.name || '') + ' ' + (p.brand || '') + ' ' + (p.size || '') + this._searchAliases(p.name)
+          (p.name || '') + ' ' + (p.brand || '') + ' ' + (p.size || '') + this._searchAliases(p.name, p.size)
         );
         // Cada palabra del query debe matchear (substring O fuzzy) en el haystack
         return queryWords.every(qw => {
