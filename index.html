@@ -1050,6 +1050,15 @@ body { font-family: var(--font-body); font-weight: 500; }
 .xmas .xmas-greet { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; font: 600 clamp(11px, 3.4vw, 14px) var(--font-display); letter-spacing: .22em; text-transform: uppercase; color: #2F5D50; white-space: nowrap; }
 .xmas-greet svg { color: #C9A24B; flex: none; }
 .xmas .tag-promo { background: #F5DCDA; color: #8C2F2F; }
+
+/* ===== Links para compartir ===== */
+.product-card { position: relative; }
+.card-link { position: absolute; top: 8px; right: 8px; z-index: 2; width: 34px; height: 34px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.94); border: 1px solid var(--border-soft); color: var(--text-soft); cursor: pointer; }
+.card-link:active { transform: scale(.94); }
+.share-bar { display: flex; justify-content: center; margin: 8px 0 2px; }
+.share-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--c-celeste-deep); background: var(--c-celeste-soft); color: var(--text-strong); font: 600 13px var(--font-body); cursor: pointer; }
+.share-notice { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 10px 0 2px; padding: 10px 14px; border-radius: 14px; background: var(--c-celeste-soft); color: var(--text-strong); font: 500 13px var(--font-body); text-align: center; }
+.share-notice button { border: 0; background: var(--c-celeste-deep); color: #fff; padding: 7px 14px; border-radius: 999px; font: 600 13px var(--font-body); cursor: pointer; }
 </style>
 </head>
 <body data-theme="light">
@@ -1136,6 +1145,11 @@ body { font-family: var(--font-body); font-weight: 500; }
         <button class="search-hero-clear hidden" id="searchClear" aria-label="Limpiar búsqueda">×</button>
       </div>
     </div>
+
+    <div class="share-bar hidden" id="shareBar">
+      <button class="share-btn" id="copySearchLink" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>Copiar link de esta búsqueda</button>
+    </div>
+    <div class="share-notice hidden" id="shareNotice"><span>Estás viendo un producto compartido</span><button id="showAllBtn" type="button">Ver todo el catálogo</button></div>
 
     <!-- Categorías -->
     <div class="cat-grid" id="catGrid">
@@ -1272,6 +1286,7 @@ body { font-family: var(--font-body); font-weight: 500; }
     config: {},
     currentBrand: null,
     currentCat: null,
+    productSlug: null,
     searchTerm: ''
   };
 
@@ -1287,6 +1302,75 @@ body { font-family: var(--font-body); font-weight: 500; }
     return new Date().getMonth() === 11;
   })();
   document.body.classList.toggle('xmas', XMAS);
+
+
+  // ============================================================
+  // LINKS PARA COMPARTIR (búsquedas y productos)
+  //   ?q=recien+nacido  ?cat=bebe  ?marca=Huggies  ?p=<producto>
+  // ============================================================
+  function productSlug(p) { return P.utils.slug([p.brand, p.name, p.size].join(' ')); }
+  const BASE_URL = () => location.origin + location.pathname;
+  let urlApplied = false;
+
+  function applyUrlParams() {
+    urlApplied = true;
+    try {
+      const sp = new URLSearchParams(location.search);
+      const q = sp.get('q'), cat = sp.get('cat'), marca = sp.get('marca'), prod = sp.get('p');
+      if (q) { state.searchTerm = q; $('#searchInput').value = q; $('#searchClear').classList.remove('hidden'); }
+      if (cat && ['bebe', 'higiene', 'adulto'].indexOf(cat) !== -1) state.currentCat = cat;
+      if (marca) state.currentBrand = marca;
+      if (prod) state.productSlug = prod;
+      if (q || cat || marca || prod) {
+        setTimeout(() => { const g = $('#catGrid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400);
+      }
+    } catch (e) {}
+  }
+
+  function currentShareParams() {
+    const sp = new URLSearchParams();
+    if (state.productSlug) { sp.set('p', state.productSlug); return sp; }
+    if (state.searchTerm && state.searchTerm.trim()) sp.set('q', state.searchTerm.trim());
+    if (state.currentCat) sp.set('cat', state.currentCat);
+    if (state.currentBrand) sp.set('marca', state.currentBrand);
+    return sp;
+  }
+  function currentSearchUrl() {
+    const qs = currentShareParams().toString();
+    return BASE_URL() + (qs ? '?' + qs : '');
+  }
+  function productUrl(p) { return BASE_URL() + '?p=' + encodeURIComponent(productSlug(p)); }
+
+  // Mantiene la barra de direcciones al día (así también se puede copiar de ahí)
+  function syncUrl() {
+    if (!urlApplied) return;
+    try {
+      const keep = new URLSearchParams(location.search);
+      ['q', 'cat', 'marca', 'p'].forEach(k => keep.delete(k));
+      currentShareParams().forEach((v, k) => keep.set(k, v));
+      const qs = keep.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    } catch (e) {}
+  }
+
+  function updateShareUi() {
+    const hasFilter = (state.searchTerm || '').trim() || state.currentCat || state.currentBrand;
+    $('#shareBar').classList.toggle('hidden', !(hasFilter && !state.productSlug));
+    $('#shareNotice').classList.toggle('hidden', !state.productSlug);
+  }
+
+  async function copyLink(url, msg) {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+    }
+    P.utils.toast(msg || 'Link copiado', 'success', 2200);
+  }
 
   function isOferta(p) {
     return p.oferta === true || String(p.oferta || '').toUpperCase() === 'SI' || String(p.oferta || '').toUpperCase() === 'TRUE';
@@ -1498,6 +1582,7 @@ body { font-family: var(--font-body); font-weight: 500; }
    * Sin categorías visibles para el cliente. Solo filtro por marca + búsqueda fuzzy.
    */
   function renderShop() {
+    if (!urlApplied) applyUrlParams();
     renderBrandChips();
     renderProductGrid(getFilteredProducts());
     const counts = { bebe: 0, higiene: 0, adulto: 0 };
@@ -1511,9 +1596,13 @@ body { font-family: var(--font-body); font-weight: 500; }
         renderShop();
       };
     });
+    updateShareUi();
+    syncUrl();
   }
 
   function getFilteredProducts() {
+    // Link de un producto: se muestra solo ese
+    if (state.productSlug) return state.products.filter(p => productSlug(p) === state.productSlug);
     let list = state.products.slice();
 
     // Filtro por categoría (bebé / higiene / adulto)
@@ -1619,6 +1708,7 @@ body { font-family: var(--font-body); font-weight: 500; }
       const sizeTag = p.size ? `<span class="tag-mini tag-size">Talle ${escapeHtml(p.size)}</span>` : '';
       return `
         <article class="product-card${noStock ? ' is-out' : ''}" data-key="${escapeAttr(p.name + '|' + (p.size || '') + '|' + (p.brand || ''))}">
+          <button class="card-link" data-link type="button" title="Copiar link de este producto" aria-label="Copiar link de este producto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg></button>
           <div class="product-img-wrap">${img}</div>
           <div class="product-body">
             <div class="product-tags">
@@ -1647,6 +1737,10 @@ body { font-family: var(--font-body); font-weight: 500; }
         if (!(Number(product.priceConsumer) > 0)) return;
         P.cart.add(product);
         P.utils.toast(product.name + (product.size ? ' [' + product.size + ']' : '') + ' agregado al carrito', 'success', 2000);
+      };
+      card.querySelector('[data-link]').onclick = (e) => {
+        e.stopPropagation();
+        copyLink(productUrl(product), 'Link del producto copiado');
       };
       card.querySelector('[data-wa]').onclick = () => {
         const outNow = !(Number(product.priceConsumer) > 0);
@@ -1808,9 +1902,19 @@ body { font-family: var(--font-body); font-weight: 500; }
     $('#brandLink').onclick = (e) => {
       e.preventDefault();
       state.currentBrand = null;
+      state.currentCat = null;
+      state.productSlug = null;
       state.searchTerm = '';
       $('#searchInput').value = '';
       $('#searchClear').classList.add('hidden');
+      renderShop();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Links para compartir
+    $('#copySearchLink').onclick = () => copyLink(currentSearchUrl(), 'Link de la búsqueda copiado');
+    $('#showAllBtn').onclick = () => {
+      state.productSlug = null;
       renderShop();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -1872,4 +1976,4 @@ body { font-family: var(--font-body); font-weight: 500; }
 </script>
 
 </body>
-   </html>
+</html>
