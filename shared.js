@@ -999,9 +999,34 @@
       return a;
     },
 
+    /**
+     * Si la búsqueda es solo un talle (o varios): "g", "xg", "x g", "xxxg", "talle m", "m g", "rn", "junior"
+     * devuelve la lista de talles a buscar (en mayúscula); si no, null.
+     */
+    _parseSizeQuery(q) {
+      const TOK = ['rn', 'p', 'm', 'g', 'xg', 'xxg', 'xxxg', 's', 'l', 'xl', 'xxl', 'xxxl', 'j', 'jr', 'junior'];
+      let t = String(q || '').replace(/\b(xxx|xx|x)\s+(g|l)\b/g, '$1$2').replace(/^(?:talles?|tll|t)\s+/, '');
+      const parts = t.split(/[\s,\/]+|\by\b/).filter(Boolean);
+      if (!parts.length) return null;
+      const out = [];
+      for (const part of parts) {
+        if (TOK.indexOf(part) === -1) return null;
+        out.push((part === 'j' || part === 'jr' || part === 'junior') ? 'JUNIOR' : part.toUpperCase());
+      }
+      return out;
+    },
+
     fuzzyFilter(products, query, threshold = 0.65) {
       let q = this.normalize(query);
       if (!q) return products;
+      // Búsqueda por talle: lista exacta de ese talle (un pack "P-M" sirve para P y para M)
+      const sizes = this._parseSizeQuery(q);
+      if (sizes) {
+        return products.filter(p => {
+          const comps = String(p.size || '').toUpperCase().split('-');
+          return sizes.some(sz => comps.indexOf(sz) !== -1);
+        });
+      }
       q = this._expandQuery(q);
       const queryWords = q.split(' ').filter(Boolean);
       // Para cada producto, computar score combinado de todos sus campos buscables
