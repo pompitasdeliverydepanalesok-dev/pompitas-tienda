@@ -1626,9 +1626,13 @@ body { font-family: var(--font-body); font-weight: 500; }
       return bc !== 0 ? bc : (a.name || '').localeCompare(b.name || '', 'es');
     });
     // Los productos sin stock van al final
+    // 1º productos en promo, los que más ahorro dan arriba; 2º ofertas del proveedor; 3º el resto; al final los sin stock
     const inStock = x => Number(x.priceConsumer) > 0;
-    list = list.filter(x => inStock(x) && isOferta(x))
-      .concat(list.filter(x => inStock(x) && !isOferta(x)))
+    const ahorro = x => (x.promo && x.precioAnterior) ? (x.precioAnterior - x.priceConsumer) : 0;
+    const pct = x => ahorro(x) / x.precioAnterior;
+    list = list.filter(x => inStock(x) && ahorro(x) > 0).sort((a, b) => (ahorro(b) - ahorro(a)) || (pct(b) - pct(a)))
+      .concat(list.filter(x => inStock(x) && ahorro(x) === 0 && isOferta(x)))
+      .concat(list.filter(x => inStock(x) && ahorro(x) === 0 && !isOferta(x)))
       .concat(list.filter(x => !inStock(x)));
 
     return list;
