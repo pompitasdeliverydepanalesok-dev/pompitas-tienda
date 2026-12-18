@@ -992,6 +992,10 @@
       }
       // Toallas femeninas escritas como "TOA."
       if (/\bTOA\b/.test(n)) a += ' toallas toalla';
+      // Pileta / agua: Splashers, Little Swimmers, "al agua", natación...
+      if (/SPLASHERS?|SWIMMERS?|\bSWIM\b|AL AGUA|\bAGUA\b|PILETA|PISCINA|NATACI[ÓO]N|ACU[ÁA]TIC/.test(n)) {
+        a += ' pileta piscina agua natacion nadar nadador acuatico swim splash';
+      }
       // Recién nacido: talle RN, "RNx34", "RN HASTA 4KG", "RECIEN NACIDO", prematuro
       if (String(size || '').toUpperCase() === 'RN' || /\bRNX?\d|\bRN\b|RECI[EÉ]N NACIDO|PREMATURO/.test(n)) {
         a += ' recien nacido rn';
@@ -1016,9 +1020,17 @@
       return out;
     },
 
+    /** Saca palabras de relleno ("pañales de agua" -> "agua", "al agua" -> "agua"). Si queda vacío, deja la original. */
+    _dropStopwords(q) {
+      const STOP = ['de', 'del', 'al', 'el', 'la', 'los', 'las', 'para', 'con', 'en', 'un', 'una', 'panal', 'panales'];
+      const kept = q.split(' ').filter(w => w && STOP.indexOf(w) === -1);
+      return kept.length ? kept.join(' ') : q;
+    },
+
     fuzzyFilter(products, query, threshold = 0.65) {
       let q = this.normalize(query);
       if (!q) return products;
+      q = this._dropStopwords(q);
       // Búsqueda por talle: lista exacta de ese talle (un pack "P-M" sirve para P y para M)
       const sizes = this._parseSizeQuery(q);
       if (sizes) {
